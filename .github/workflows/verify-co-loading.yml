@@ -1,0 +1,62 @@
+name: Verify cross-engine binary exchange
+on:
+  push:
+    branches: [ verify/networkm-coload-62a6d58 ]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  exchange:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, platform: linux-glibc-x86_64, webrtc: linux-x86_64, extension: so, jdk: temurin }
+          - { runner: ubuntu-22.04-arm, platform: linux-glibc-aarch64, webrtc: linux-aarch64, extension: so, jdk: temurin }
+          - { runner: windows-2022, platform: windows-x86_64, webrtc: windows-x86_64, extension: dll, jdk: microsoft }
+          - { runner: windows-11-arm, platform: windows-aarch64, webrtc: windows-aarch64, extension: dll, jdk: microsoft }
+          - { runner: macos-15-intel, platform: macos-x86_64, webrtc: macos-x86_64, extension: dylib, jdk: temurin }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Assemble pinned binding API
+        shell: bash
+        run: ./gradlew :jar -Plibdatachannel.targets= -Plibdatachannel.include-example=false -Plibdatachannel.development-version=0.24.6.0-networkm.1
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 47149668030
+          github-token: ${{ github.token }}
+          name: libdatachannel-${{ matrix.platform }}
+          path: binary
+      - uses: actions/setup-java@v5
+        with:
+          distribution: ${{ matrix.jdk }}
+          java-version: '25'
+      - name: Negotiate, exchange binary data and recreate peers in two fresh JVMs
+        shell: bash
+        run: |
+          set -eu
+          mkdir cp
+          cp build/libs/libdatachannel-java-0.24.6.0-networkm.1.jar cp/
+          base=https://repo.maven.apache.org/maven2
+          binding=$base/io/github/sendablemetatype/webrtc/webrtc-java/1.0.1-sm.1/webrtc-java-1.0.1-sm.1
+          curl --retry 4 --retry-all-errors -fsSLo cp/webrtc.jar "$binding.jar"
+          curl --retry 4 --retry-all-errors -fsSLo cp/webrtc-native.jar "$binding-${{ matrix.webrtc }}.jar"
+          curl --retry 4 --retry-all-errors -fsSLo cp/slf4j.jar "$base/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar"
+          library="$PWD/binary/libdatachannel-java.${{ matrix.extension }}"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            library="$(cygpath -am "$library")"
+            path="cp/*;."
+          else
+            path="cp/*:."
+          fi
+          javac -cp "$path" -d . native-test/interop/CoLoad.java
+          for order in webrtc-first libdatachannel-first; do
+            java --enable-native-access=ALL-UNNAMED "-Dlibdatachannel.native.datachannel-java.path=$library" -cp "$path" CoLoad "$order"
+          done
