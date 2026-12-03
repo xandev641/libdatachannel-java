@@ -28,7 +28,9 @@ public class PeerConnectionConfiguration {
             0,
             0,
             AUTO_MTU,
-            0);
+            0,
+            true,
+            List.of());
 
     final List<URI> iceServers;
     @Nullable
@@ -46,8 +48,10 @@ public class PeerConnectionConfiguration {
     final int portRangeEnd;
     final int mtu;
     final int maxMessageSize;
+    final boolean candidateIpv6;
+    final List<InetAddress> candidateAddresses;
 
-    private PeerConnectionConfiguration(List<URI> iceServers, @Nullable URI proxyServer, @Nullable InetAddress bindAddress, CertificateType certificateType, IceTransportPolicy iceTransportPolicy, boolean enableIceTcp, boolean enableIceUdpMux, boolean iceUdpMuxDirect, boolean disableAutoNegotiation, boolean forceMediaTransport, int portRangeBegin, int portRangeEnd, int mtu, int maxMessageSize) {
+    private PeerConnectionConfiguration(List<URI> iceServers, @Nullable URI proxyServer, @Nullable InetAddress bindAddress, CertificateType certificateType, IceTransportPolicy iceTransportPolicy, boolean enableIceTcp, boolean enableIceUdpMux, boolean iceUdpMuxDirect, boolean disableAutoNegotiation, boolean forceMediaTransport, int portRangeBegin, int portRangeEnd, int mtu, int maxMessageSize, boolean candidateIpv6, List<InetAddress> candidateAddresses) {
         this.iceServers = iceServers;
         this.proxyServer = proxyServer;
         this.bindAddress = bindAddress;
@@ -62,6 +66,8 @@ public class PeerConnectionConfiguration {
         this.portRangeEnd = portRangeEnd;
         this.mtu = mtu;
         this.maxMessageSize = maxMessageSize;
+        this.candidateIpv6 = candidateIpv6;
+        this.candidateAddresses = candidateAddresses;
     }
 
     /**
@@ -79,7 +85,7 @@ public class PeerConnectionConfiguration {
                 newIceServers.add(iceServer);
             }
         }
-        return new PeerConnectionConfiguration(newIceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(newIceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public List<URI> iceServers() {
@@ -97,7 +103,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withProxyServer(URI proxyServer) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public Optional<URI> proxyServer() {
@@ -111,7 +117,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withBindAddress(InetAddress bindAddress) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public Optional<InetAddress> bindAddress() {
@@ -125,7 +131,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withCertificateType(CertificateType certificateType) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public CertificateType certificateType() {
@@ -140,7 +146,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration iceTransportPolicy(IceTransportPolicy iceTransportPolicy) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public IceTransportPolicy iceTransportPolicy() {
@@ -154,7 +160,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withEnableIceTcp(boolean enableIceTcp) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public boolean enableIceTcp() {
@@ -169,7 +175,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withEnableIceUdpMux(boolean enableIceUdpMux) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public boolean enableIceUdpMux() {
@@ -185,7 +191,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withIceUdpMuxDirect(boolean iceUdpMuxDirect) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public boolean iceUdpMuxDirect() {
@@ -199,7 +205,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withDisableAutoNegotiation(boolean disableAutoNegotiation) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public boolean disableAutoNegotiation() {
@@ -213,7 +219,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withForceMediaTransport(boolean forceMediaTransport) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public boolean forceMediaTransport() {
@@ -228,7 +234,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withPortRangeBegin(int portRangeBegin) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public int portRangeBegin() {
@@ -243,7 +249,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withPortRangeEnd(int portRangeEnd) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public int portRangeEnd() {
@@ -257,7 +263,7 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withMtu(int mtu) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public int mtu() {
@@ -271,11 +277,22 @@ public class PeerConnectionConfiguration {
      * @return fluent interface
      */
     public PeerConnectionConfiguration withMaxMessageSize(int maxMessageSize) {
-        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize);
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy, enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin, portRangeEnd, mtu, maxMessageSize, candidateIpv6, candidateAddresses);
     }
 
     public int maxMessageSize() {
         return maxMessageSize;
+    }
+
+    /** Sets the enabled candidate IP families and local host addresses for the libjuice backend. */
+    public PeerConnectionConfiguration withCandidateAddresses(boolean ipv6, Collection<InetAddress> addresses) {
+        return new PeerConnectionConfiguration(iceServers, proxyServer, bindAddress, certificateType, iceTransportPolicy,
+            enableIceTcp, enableIceUdpMux, iceUdpMuxDirect, disableAutoNegotiation, forceMediaTransport, portRangeBegin,
+            portRangeEnd, mtu, maxMessageSize, ipv6, List.copyOf(addresses));
+    }
+
+    String[] candidateAddressStrings() {
+        return candidateAddresses.stream().map(InetAddress::getHostAddress).toArray(String[]::new);
     }
 
     public static Collection<URI> uris(String... uris) {

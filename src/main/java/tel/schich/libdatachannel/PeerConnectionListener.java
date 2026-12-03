@@ -33,6 +33,12 @@ class PeerConnectionListener {
     }
 
     @JNIAccess
+    void onSelectedPair(String local, String remote) {
+        CandidatePair pair = CandidatePair.parse(local, remote);
+        peer.onSelectedPair.invoke(h -> h.handlePair(peer, pair));
+    }
+
+    @JNIAccess
     void onStateChange(int state) {
         final PeerState mappedState = PeerState.of(state);
         if (mappedState == null) {
@@ -109,14 +115,16 @@ class PeerConnectionListener {
     }
 
     @JNIAccess
-    void onChannelTextMessage(int channelHandle, String message) {
-        invokeWithChannel(channelHandle, s -> s.onMessage, (h, ch) -> h.onText(ch, message));
+    void onChannelMessage(int channelHandle, ByteBuffer message, boolean binary) {
+        ByteBuffer delivered = peer.callbacks.prepareBinaryMessage(message);
+        invokeWithChannel(channelHandle, s -> s.onMessage, (h, ch) -> {
+            if (binary) h.onBinary(ch, delivered);
+            else h.onTextBytes(ch, delivered);
+        });
     }
 
-    @JNIAccess
     void onChannelBinaryMessage(int channelHandle, ByteBuffer message) {
-        ByteBuffer delivered = peer.callbacks.prepareBinaryMessage(message);
-        invokeWithChannel(channelHandle, s -> s.onMessage, (h, ch) -> h.onBinary(ch, delivered));
+        onChannelMessage(channelHandle, message, true);
     }
 
     @JNIAccess

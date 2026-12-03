@@ -1,6 +1,12 @@
 package tel.schich.libdatachannel;
 
 public interface PeerConnectionCallback {
+    /** Called when libjuice selects a candidate pair or refines its local address. */
+    @FunctionalInterface
+    interface SelectedPair {
+        void handlePair(PeerConnection peer, CandidatePair pair);
+    }
+
     /**
      * Called when the local description has been set.
      */

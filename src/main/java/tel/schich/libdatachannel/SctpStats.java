@@ -9,10 +9,13 @@ public final class SctpStats {
     private final Duration rtt, rto;
     private final long congestionWindow, peerReceiveWindow, unackedChunks, pendingChunks, dataTimeouts,
         sendQueueBytes, sendBufferSize, receiveQueueBytes;
+    private final long packetsSent, messagesSent, packetsRetransmitted, bytesRetransmitted, packetsReceived,
+        messagesReceived;
 
     private SctpStats(Duration rtt, Duration rto, long congestionWindow, long peerReceiveWindow,
                       long unackedChunks, long pendingChunks, long dataTimeouts, long sendQueueBytes,
-                      long sendBufferSize, long receiveQueueBytes) {
+                      long sendBufferSize, long receiveQueueBytes, long packetsSent, long messagesSent,
+                            long packetsRetransmitted, long bytesRetransmitted, long packetsReceived, long messagesReceived) {
         this.rtt = rtt;
         this.rto = rto;
         this.congestionWindow = congestionWindow;
@@ -23,15 +26,23 @@ public final class SctpStats {
         this.sendQueueBytes = sendQueueBytes;
         this.sendBufferSize = sendBufferSize;
         this.receiveQueueBytes = receiveQueueBytes;
+        this.packetsSent = packetsSent;
+        this.messagesSent = messagesSent;
+        this.packetsRetransmitted = packetsRetransmitted;
+        this.bytesRetransmitted = bytesRetransmitted;
+        this.packetsReceived = packetsReceived;
+        this.messagesReceived = messagesReceived;
     }
 
     @JNIAccess
     static SctpStats create(int rttMillis, int rtoMillis, long congestionWindow, long peerReceiveWindow,
                             long unackedChunks, long pendingChunks, long dataTimeouts, long sendQueueBytes,
-                            long sendBufferSize, long receiveQueueBytes) {
+                            long sendBufferSize, long receiveQueueBytes, long packetsSent, long messagesSent,
+                            long packetsRetransmitted, long bytesRetransmitted, long packetsReceived, long messagesReceived) {
         return new SctpStats(Duration.ofMillis(rttMillis), Duration.ofMillis(rtoMillis), congestionWindow,
             peerReceiveWindow, unackedChunks, pendingChunks, dataTimeouts, sendQueueBytes, sendBufferSize,
-            receiveQueueBytes);
+            receiveQueueBytes, packetsSent, messagesSent, packetsRetransmitted, bytesRetransmitted,
+            packetsReceived, messagesReceived);
     }
 
     /** Smoothed round trip time in whole milliseconds, zero until sampled or while under one. */
@@ -54,6 +65,13 @@ public final class SctpStats {
     public long sendBufferSize() { return sendBufferSize; }
     /** Received bytes waiting for reassembly or ordering. */
     public long receiveQueueBytes() { return receiveQueueBytes; }
+
+    public long packetsSent() { return packetsSent; }
+    public long messagesSent() { return messagesSent; }
+    public long packetsRetransmitted() { return packetsRetransmitted; }
+    public long bytesRetransmitted() { return bytesRetransmitted; }
+    public long packetsReceived() { return packetsReceived; }
+    public long messagesReceived() { return messagesReceived; }
 
     @Override
     public String toString() {
