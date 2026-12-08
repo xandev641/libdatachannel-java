@@ -41,7 +41,7 @@ jobs:
           done
           IFS=,
           ./gradlew :publishMavenPublicationToMavenLocal :libdatachannel-java-arch-detect:publishMavenPublicationToMavenLocal \
-            -Plibdatachannel.unsigned-local-build -Plibdatachannel.development-version=0.24.6.0-networkm.1 \
+            -Plibdatachannel.unsigned-local-build -Plibdatachannel.development-version=0.24.6.0-networkm.2 \
             "-Plibdatachannel.targets=${classifiers[*]}" "${options[@]}"
       - uses: actions/upload-artifact@v6
         with:
